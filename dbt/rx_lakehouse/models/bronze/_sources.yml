@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 7, period: day}
+    loaded_at_field: _ingested_at
+    tables:
+      - name: partd_prescriber_drug
+        description: CMS Medicare Part D Prescribers by Provider and Drug, one file per year.
+      - name: nppes_provider
+        description: NPPES NPI registry extract (monthly full + weekly incremental).
+      - name: openfda_ndc
+        description: openFDA NDC product directory.

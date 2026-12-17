@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: fct_prescriptions
+    description: Medicare Part D prescription fact, one row per prescriber x drug x year.
+    columns:
+      - name: npi
+        description: National Provider Identifier of the prescriber.
+        tests:
+          - not_null
+          # - relationships: {to: ref('dim_prescriber'), field: npi}
+      - name: total_drug_cost
+        description: Total drug cost paid, USD.

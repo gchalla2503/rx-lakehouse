@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: slv_prescriptions
+    description: Typed, deduplicated Part D claims at NPI x drug x year grain.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [npi, drug_key, data_year]
+    columns:
+      - name: npi
+        tests: [not_null]
+      - name: total_drug_cost
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0

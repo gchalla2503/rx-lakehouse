@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+data/raw/
+data/*.parquet
+dbt/rx_lakehouse/target/
+dbt/rx_lakehouse/dbt_packages/
+dbt/rx_lakehouse/logs/
+*.duckdb
+airflow/.astro/

@@ -1,0 +1,23 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: pytest -q tests
+      - name: dbt build on DuckDB sample data
+        working-directory: dbt/rx_lakehouse
+        run: |
+          mkdir -p ~/.dbt && cp profiles.yml.example ~/.dbt/profiles.yml
+          python -m ingestion.make_sample --out ../../data/sample || true
+          dbt deps
+          dbt build --target duckdb
