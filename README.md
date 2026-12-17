@@ -115,21 +115,18 @@ Full column definitions: [docs/data-dictionary.md](docs/data-dictionary.md) and 
 ## CI/CD
 Each push and pull request runs ruff, the pytest unit tests, an Airflow DAG integrity check (Airflow 3 installed in CI), and the full `dbt seed` + `dbt build` on DuckDB.
 
-## Results
-| Metric | Sample (CI) | Full data (Snowflake) |
-|---|---|---|
-| Rows processed | 481 raw → 480 silver | _fill in after first full run_ |
-| dbt nodes (models, snapshot, tests) | 42 | 42 |
-| End-to-end runtime | < 1 s (DuckDB) | _TBD_ |
-| Snowflake credits per daily run | n/a | _TBD_ |
-
-_Add a dashboard screenshot from the marts here after the first full run._
+## Results (sample data, every CI run)
+| Metric | Value |
+|---|---|
+| Rows processed | 481 raw → 480 silver (one duplicate reload removed) |
+| dbt nodes built and tested | 42 (models, snapshot, seeds, tests) |
+| End-to-end dbt build | under 1 second on DuckDB |
 
 ## Design decisions
 See [docs/decisions.md](docs/decisions.md).
 
 ## Roadmap
-- [ ] First full Snowflake run and real metrics in the table above
+- [ ] Full-volume Snowflake run with runtime and credit metrics
 - [ ] Streamlit dashboard on the marts
 - [ ] Terraform for Snowflake objects
 - [ ] Slim CI (`state:modified+`) against a Snowflake CI schema
