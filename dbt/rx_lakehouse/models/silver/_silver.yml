@@ -1,14 +1,43 @@
 version: 2
 models:
   - name: slv_prescriptions
-    description: Typed, deduplicated Part D claims at NPI x drug x year grain.
+    description: Typed, deduplicated Part D claims at NPI x drug x year grain. Incremental on _ingested_at.
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [npi, drug_key, data_year]
+      - reconcile_row_counts:
+          compare_model: "(select distinct prscrbr_npi, gnrc_name, brnd_name, data_year from {{ ref('brz_partd_prescriber_drug') }})"
+          tolerance_pct: 0
     columns:
       - name: npi
         tests: [not_null]
+      - name: drug_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_drugs')
+              field: drug_key
+      - name: total_claims
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 11   # CMS only publishes rows with 11+ claims
       - name: total_drug_cost
         tests:
           - dbt_utils.accepted_range:
               min_value: 0
+      - name: total_beneficiaries
+        description: Null when CMS suppressed the count (fewer than 11 beneficiaries).
+
+  - name: slv_prescriber_year
+    description: Prescriber name, location and specialty as reported in each Part D data year.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [npi, data_year]
+
+  - name: slv_drugs
+    description: Distinct Part D drugs (generic + brand) enriched with openFDA pharmacologic class.
+    columns:
+      - name: drug_key
+        tests: [unique, not_null]
+      - name: is_generic
+        description: True when the brand name equals the generic name (how CMS reports generic products).

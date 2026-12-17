@@ -1,5 +1,5 @@
--- Bronze: raw columns plus load metadata, no business logic.
+-- Bronze: raw Part D rows, untouched except for consistent timestamp typing.
 select
-    *,
-    current_timestamp as _bronze_loaded_at
+    * exclude (_ingested_at),
+    cast(_ingested_at as timestamp) as _ingested_at
 from {{ source('raw', 'partd_prescriber_drug') }}

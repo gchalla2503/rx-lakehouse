@@ -1,5 +1,5 @@
 requests>=2.32
-polars>=1.0
+polars>=1.10
 pyarrow>=16
 dbt-core>=1.8,<2
 dbt-duckdb>=1.8

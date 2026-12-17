@@ -3,8 +3,10 @@ on:
   pull_request:
   push:
     branches: [main]
+
 jobs:
   build:
+    name: lint, unit tests, dbt build (DuckDB)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,3 +28,18 @@ jobs:
           dbt deps
           dbt seed --target duckdb
           dbt build --target duckdb
+
+  dag-check:
+    name: Airflow DAG integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install "apache-airflow==3.1.*" apache-airflow-providers-snowflake polars requests tenacity pytest
+      - name: DAG import and structure tests
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+        run: pytest -q tests/dags

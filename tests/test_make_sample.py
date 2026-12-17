@@ -15,4 +15,4 @@ def test_sample_has_expected_columns(tmp_path):
     make_sample(tmp_path)
     with (tmp_path / "nppes_provider.csv").open() as f:
         header = next(csv.reader(f))
-    assert header[:2] == ["npi", "provider_name"]
+    assert header[:2] == ["npi", "entity_type_code"]

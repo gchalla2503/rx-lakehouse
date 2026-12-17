@@ -1,4 +1,4 @@
-.PHONY: setup sample-data dbt-local dbt-snowflake airflow-up test lint
+.PHONY: setup sample-data dbt-local dbt-snowflake airflow-prepare airflow-up test lint
 
 setup:
 	python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
@@ -13,7 +13,12 @@ dbt-local:
 dbt-snowflake:
 	cd dbt/rx_lakehouse && dbt build --target snowflake
 
-airflow-up:
+airflow-prepare:
+	rm -rf airflow/include/ingestion airflow/include/dbt
+	cp -r ingestion airflow/include/ingestion
+	mkdir -p airflow/include/dbt && cp -r dbt/rx_lakehouse airflow/include/dbt/rx_lakehouse
+
+airflow-up: airflow-prepare
 	cd airflow && astro dev start
 
 test:

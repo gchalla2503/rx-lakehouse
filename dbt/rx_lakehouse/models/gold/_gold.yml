@@ -1,12 +1,98 @@
 version: 2
+
+exposures:
+  - name: rx_ai_analyst
+    type: application
+    maturity: medium
+    url: https://github.com/gchalla2503/rx-ai-analyst
+    description: Text-to-SQL agent that answers questions over the gold layer.
+    depends_on:
+      - ref('fct_prescriptions')
+      - ref('dim_drug')
+      - ref('dim_prescriber')
+      - ref('mart_spend_by_specialty')
+      - ref('mart_brand_generic_opportunity')
+      - ref('mart_yoy_drug_trend')
+    owner:
+      name: Geetha Challa
+
 models:
   - name: fct_prescriptions
-    description: Medicare Part D prescription fact, one row per prescriber x drug x year.
+    description: Medicare Part D prescriptions, one row per prescriber (NPI) x drug x data year.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [npi, drug_key, data_year]
     columns:
       - name: npi
         description: National Provider Identifier of the prescriber.
         tests:
           - not_null
-          # - relationships: {to: ref('dim_prescriber'), field: npi}
+          - relationships:
+              to: ref('dim_prescriber')
+              field: npi
+              config:
+                severity: warn   # deactivated NPIs can be missing from the current NPPES file
+      - name: drug_key
+        description: Surrogate key of the drug (generic + brand name).
+        tests:
+          - relationships:
+              to: ref('dim_drug')
+              field: drug_key
+      - name: data_year
+        description: Part D data year (calendar year of the claims).
+      - name: prescriber_type
+        description: Prescriber specialty as reported by CMS for that data year.
+      - name: prescriber_state
+        description: Two-letter state of the prescriber for that data year.
+      - name: is_generic
+        description: True when the claim is for a generic product.
+      - name: total_claims
+        description: Number of Medicare Part D claims, including refills.
       - name: total_drug_cost
-        description: Total drug cost paid, USD.
+        description: Aggregate drug cost paid for all claims, in USD.
+      - name: total_beneficiaries
+        description: Distinct Medicare beneficiaries. Null when suppressed by CMS (<11).
+      - name: cost_per_claim
+        description: total_drug_cost / total_claims.
+
+  - name: dim_prescriber
+    description: SCD Type 2 prescriber dimension from NPPES. Filter is_current = true for today's attributes.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [npi, valid_from]
+    columns:
+      - name: prescriber_sk
+        tests: [unique, not_null]
+      - name: is_current
+        description: True for the latest version of each NPI.
+
+  - name: dim_drug
+    description: Drugs as reported in Part D (generic + brand), with openFDA pharmacologic class.
+    columns:
+      - name: drug_key
+        tests: [unique, not_null]
+      - name: pharm_class
+        description: openFDA established pharmacologic class(es), or 'Unknown' when no NDC match.
+
+  - name: mart_spend_by_specialty
+    description: Spend, claims and generic dispensing rate by specialty, state and year.
+    columns:
+      - name: generic_claim_rate
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+
+  - name: mart_brand_generic_opportunity
+    description: Estimated savings if brand claims were filled at the generic cost per claim, per molecule and year.
+    columns:
+      - name: estimated_savings
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+  - name: mart_yoy_drug_trend
+    description: Year-over-year cost change per molecule.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [generic_name, data_year]

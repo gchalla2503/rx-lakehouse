@@ -7,6 +7,7 @@ model-paths: ["models"]
 snapshot-paths: ["snapshots"]
 macro-paths: ["macros"]
 seed-paths: ["seeds"]
+test-paths: ["tests"]
 
 models:
   rx_lakehouse:
@@ -15,16 +16,35 @@ models:
       +materialized: view
     silver:
       +schema: silver
-      +materialized: incremental
+      +materialized: table
     gold:
       +schema: gold
       +materialized: table
+      marts:
+        +tags: ["marts"]
 
 seeds:
   rx_lakehouse:
+    # In CI / local runs, seeds stand in for the RAW tables that Airflow loads in Snowflake.
     +schema: raw
-    +column_types:
-      prscrbr_npi: varchar
-      npi: varchar
-      practice_zip: varchar
-      product_ndc: varchar
+    partd_prescriber_drug:
+      +column_types:
+        prscrbr_npi: varchar
+        prscrbr_state_fips: varchar
+        tot_benes: varchar
+    nppes_provider:
+      +column_types:
+        npi: varchar
+        organization_name: varchar
+        credential: varchar
+        practice_zip: varchar
+        last_update_date: varchar
+        deactivation_date: varchar
+    openfda_ndc:
+      +column_types:
+        product_ndc: varchar
+        marketing_start_date: varchar
+        listing_expiration_date: varchar
+
+flags:
+  send_anonymous_usage_stats: false
