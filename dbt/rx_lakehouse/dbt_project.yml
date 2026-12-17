@@ -19,3 +19,12 @@ models:
     gold:
       +schema: gold
       +materialized: table
+
+seeds:
+  rx_lakehouse:
+    +schema: raw
+    +column_types:
+      prscrbr_npi: varchar
+      npi: varchar
+      practice_zip: varchar
+      product_ndc: varchar

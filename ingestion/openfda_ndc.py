@@ -8,7 +8,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-import polars as pl
 import requests
 from tenacity import retry, stop_after_attempt, wait_exponential
 

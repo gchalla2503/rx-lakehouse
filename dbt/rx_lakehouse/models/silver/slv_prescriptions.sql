@@ -1,4 +1,4 @@
-{{ config(unique_key=['npi', 'drug_key', 'data_year'], incremental_strategy='merge') }}
+{{ config(unique_key=['npi', 'drug_key', 'data_year'], incremental_strategy='delete+insert') }}
 
 -- Silver: typed, deduplicated prescriber x drug x year claims.
 with src as (

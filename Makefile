@@ -5,10 +5,10 @@ setup:
 	cd dbt/rx_lakehouse && dbt deps
 
 sample-data:
-	python -m ingestion.make_sample --out data/sample
+	python -m ingestion.make_sample
 
 dbt-local:
-	cd dbt/rx_lakehouse && dbt build --target duckdb
+	cd dbt/rx_lakehouse && dbt seed --target duckdb && dbt build --target duckdb
 
 dbt-snowflake:
 	cd dbt/rx_lakehouse && dbt build --target snowflake

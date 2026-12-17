@@ -31,7 +31,7 @@ flowchart LR
 _Replace with a rendered diagram in `docs/images/` once built._
 
 ## Tech stack
-Python · Apache Airflow · Snowflake (stages, COPY INTO, Streams, Tasks) · dbt Core (dbt-snowflake, dbt-duckdb, dbt-expectations, snapshots) · GitHub Actions · DuckDB · _(stretch)_ Terraform, Streamlit
+Python · Apache Airflow · Snowflake (stages, COPY INTO, Streams, Tasks) · dbt Core (dbt-snowflake, dbt-duckdb, dbt_utils, snapshots) · GitHub Actions · DuckDB · _(stretch)_ Terraform, Streamlit
 
 ## Data sources
 | Source | Grain | Refresh | Notes |
@@ -44,7 +44,7 @@ Python · Apache Airflow · Snowflake (stages, COPY INTO, Streams, Tasks) · dbt
 ```bash
 git clone https://github.com/gchalla2503/rx-lakehouse && cd rx-lakehouse
 make setup          # venv + dependencies
-make sample-data    # small sample into data/sample
+make sample-data    # small deterministic sample as dbt seeds
 make dbt-local      # dbt build against DuckDB
 make airflow-up     # Airflow UI at http://localhost:8080 (Astro CLI)
 ```
@@ -58,7 +58,7 @@ Snowflake: copy `dbt/rx_lakehouse/profiles.yml.example` to `~/.dbt/profiles.yml`
 See [docs/data-dictionary.md](docs/data-dictionary.md) and the dbt docs site.
 
 ## Data quality
-- dbt generic + `dbt-expectations` tests on every model (keys, nulls, ranges, accepted values)
+- dbt generic + `dbt_utils` tests on every model (keys, nulls, ranges, accepted values)
 - Source freshness checks
 - Row-count reconciliation between bronze and silver (`macros/reconcile_row_counts.sql`)
 - Failing tests stop the DAG before gold is published

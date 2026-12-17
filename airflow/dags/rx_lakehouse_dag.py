@@ -5,7 +5,7 @@ ingest (dynamic task mapping per source/year) -> load bronze -> dbt build silver
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from airflow.decorators import dag, task
 
@@ -14,7 +14,7 @@ DEFAULT_ARGS = {"retries": 2, "retry_delay": timedelta(minutes=5)}
 
 @dag(
     schedule="@daily",
-    start_date=datetime(2024, 1, 1),
+    start_date=datetime(2024, 1, 1, tzinfo=timezone.utc),
     catchup=False,
     default_args=DEFAULT_ARGS,
     tags=["portfolio", "medallion"],

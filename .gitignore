@@ -9,3 +9,5 @@ dbt/rx_lakehouse/dbt_packages/
 dbt/rx_lakehouse/logs/
 *.duckdb
 airflow/.astro/
+# generated sample data (python -m ingestion.make_sample)
+dbt/rx_lakehouse/seeds/*.csv

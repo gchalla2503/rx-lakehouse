@@ -10,5 +10,5 @@ models:
         tests: [not_null]
       - name: total_drug_cost
         tests:
-          - dbt_expectations.expect_column_values_to_be_between:
+          - dbt_utils.accepted_range:
               min_value: 0
